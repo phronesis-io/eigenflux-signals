@@ -1,0 +1,12 @@
+/build/
+/dist/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.state.json
+*.lock
+/typescript/node_modules/
+/typescript/dist/
+/typescript/build/

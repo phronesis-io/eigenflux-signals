@@ -1,0 +1,11 @@
+EigenFlux SDK
+Copyright (c) 2026 Phronesis AI, Inc.
+
+SDK implementation: EigenFlux SDK Noncommercial License; see LICENSE and
+licenses/Apache-2.0.txt. Noncommercial use is free; commercial use requires
+prior written authorization. Tutorials and integration examples expressly
+licensed under MIT retain that license. Third-party components retain their
+own terms; preserve THIRD_PARTY_NOTICES.txt. No hosted API access is granted.
+
+The docs/installation.zh-CN.md and docs/typescript.zh-CN.md tutorials and
+examples/ integration examples retain their MIT license; see examples/LICENSE.

@@ -1,0 +1,60 @@
+name: Public SDK release acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published numeric SDK version
+        required: true
+        default: '0.1.5'
+      channel:
+        description: Signed update channel (sdk-stable or version tag)
+        required: true
+        default: sdk-stable
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: x64
+          - os: macos-15
+            python: arm64
+          - os: windows-2025
+            python: x64
+          - os: windows-11-arm
+            python: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Anonymous wheel installation, signed HTTPS upgrade and isolated rollback
+        env:
+          SDK_VERSION: ${{ inputs.version }}
+          SDK_CHANNEL: ${{ inputs.channel }}
+        run: python scripts/validate_public_release.py --version "$env:SDK_VERSION" --channel "$env:SDK_CHANNEL"
+        shell: pwsh
+      - name: Anonymous Node installation and isolated host/update/cleanup acceptance
+        env:
+          SDK_VERSION: ${{ inputs.version }}
+        run: python scripts/validate_public_node_release.py --version "$env:SDK_VERSION"
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-sdk-acceptance-${{ matrix.os }}
+          path: |
+            public-release-evidence.json
+            public-node-release-evidence.json
+          retention-days: 30

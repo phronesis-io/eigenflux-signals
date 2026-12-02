@@ -1,0 +1,143 @@
+name: SDK checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    # Optional repository variable mapping hosted labels to self-hosted label lists.
+    runs-on: ${{ fromJSON(vars.SDK_CI_RUNNER_LABELS || '{}')[matrix.os] || matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: ${{ runner.environment == 'github-hosted' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache-dependency-path: typescript/package-lock.json
+      - run: npm ci --prefix typescript --ignore-scripts
+      - run: go test -race ./... -count=1
+      - run: mkdir -p build && go build -trimpath -buildvcs=false -ldflags='-s -w' -o build/eigenflux-sdk-runtime ./cmd/eigenflux-sdk-runtime
+      - run: go build -trimpath -buildvcs=false -ldflags='-s -w' -o build/eigenflux-sdk-launcher ./cmd/eigenflux-sdk-launcher
+      - run: EIGENFLUX_SDK_RUNTIME="$PWD/build/eigenflux-sdk-launcher" PYTHONPATH=python python -m unittest discover -s tests -v
+      - name: TypeScript callbacks and real Go runtime/update acceptance
+        run: EIGENFLUX_SDK_RUNTIME="$PWD/build/eigenflux-sdk-launcher" npm test --prefix typescript
+      - name: Build and verify the native Node.js package
+        run: |
+          target="$(go env GOOS)-$(go env GOARCH)"
+          python scripts/build_node_release.py --version 0.1.5 --target "$target"
+          python scripts/verify_node_packages.py dist/node
+          node scripts/test_node_installed.cjs "dist/node/eigenflux-sdk-0.1.5-$target.tgz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-node-${{ matrix.os }}-candidate
+          path: dist/node/
+          retention-days: 7
+      - run: git diff --check
+  package:
+    runs-on: ${{ fromJSON(vars.SDK_CI_RUNNER_LABELS || '{}')['ubuntu-latest'] || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: ${{ runner.environment == 'github-hosted' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache-dependency-path: typescript/package-lock.json
+      - run: npm ci --prefix typescript --ignore-scripts
+      - run: python scripts/build_release.py --version 0.1.0 --target linux-amd64 --target linux-arm64 --target darwin-amd64 --target darwin-arm64 --target windows-amd64 --target windows-arm64
+      - run: python scripts/verify_packages.py dist
+      - name: Reuse the six Go wheel builds in Node.js candidates
+        run: python scripts/build_node_release.py --version 0.1.0 --target linux-amd64 --target linux-arm64 --target darwin-amd64 --target darwin-arm64 --target windows-amd64 --target windows-arm64 --wheel-artifacts dist
+      - run: python scripts/verify_node_packages.py dist/node
+      - run: node scripts/test_node_installed.cjs dist/node/eigenflux-sdk-0.1.0-linux-amd64.tgz
+      - run: python -m venv build/wheel-smoke && build/wheel-smoke/bin/pip install --no-index --no-deps dist/*manylinux_2_17_x86_64.whl
+      - run: PYTHONPATH='' build/wheel-smoke/bin/python scripts/test_installed.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-binary-wheels
+          path: dist/
+          retention-days: 7
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            target: windows-amd64
+          - os: windows-11-arm
+            target: windows-arm64
+    runs-on: ${{ fromJSON(vars.SDK_CI_RUNNER_LABELS || '{}')[matrix.os] || matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: ${{ runner.environment == 'github-hosted' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.target == 'windows-arm64' && 'arm64' || 'x64' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.target == 'windows-arm64' && 'arm64' || 'x64' }}
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+          cache-dependency-path: typescript/package-lock.json
+      - run: npm ci --prefix typescript --ignore-scripts
+      - name: Native runtime, durable state, signed upgrade and rollback tests
+        run: go test ./... -count=1 -timeout 15m
+      - name: Build native wheel and executable artifacts
+        run: python scripts/build_release.py --version 0.1.0 --target ${{ matrix.target }}
+      - name: Verify PE architecture and package contents
+        run: python scripts/verify_packages.py dist
+      - run: python -m venv build/wheel-smoke
+      - name: Install native wheel
+        run: |
+          $wheel = (Get-ChildItem dist/*.whl).FullName
+          & build/wheel-smoke/Scripts/python.exe -m pip install --no-index --no-deps $wheel
+      - name: Installed Python callbacks, signed update and restart recovery
+        run: |
+          $env:PYTHONPATH = ''
+          & build/wheel-smoke/Scripts/python.exe scripts/test_installed.py
+      - name: TypeScript callbacks and native Go process integration
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          go build -trimpath -buildvcs=false -o build/eigenflux-sdk-runtime.exe ./cmd/eigenflux-sdk-runtime
+          go build -trimpath -buildvcs=false -o build/eigenflux-sdk-launcher.exe ./cmd/eigenflux-sdk-launcher
+          $env:EIGENFLUX_SDK_RUNTIME = (Resolve-Path build/eigenflux-sdk-launcher.exe).Path
+          npm test --prefix typescript
+      - name: Package and test the installed native Node.js adapter
+        run: |
+          python scripts/build_node_release.py --version 0.1.0 --target ${{ matrix.target }} --wheel-artifacts dist
+          python scripts/verify_node_packages.py dist/node
+          node scripts/test_node_installed.cjs dist/node/eigenflux-sdk-0.1.0-${{ matrix.target }}.tgz
+      - run: git diff --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-${{ matrix.target }}-candidate
+          path: dist/
+          retention-days: 7

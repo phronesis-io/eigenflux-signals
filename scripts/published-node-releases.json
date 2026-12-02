@@ -1,0 +1,70 @@
+{
+  "0.1.4": {
+    "darwin-amd64": {
+      "version": "0.1.4",
+      "target": "darwin-amd64",
+      "package": "eigenflux-sdk-0.1.4-darwin-amd64.tgz",
+      "package_sha256": "96bb3419afd9d5392964fa0fa22117a0209c9d488e0fa26216a7fee3a3d7bc6d",
+      "runtime_sha256": "1320a23eea7da6eb48da20dee0c05e5fa35cd520bbc2a2b8538b2e8b05c1a560",
+      "launcher_sha256": "d728821ee0f05406c8590b617117fbb1b5f5e4833759ae576e8db9c24a4fe832",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "cd379ced1c789ea8d00082235bf77bbb48b4fe520018bd9411a03f889d8ce89f"
+    },
+    "darwin-arm64": {
+      "version": "0.1.4",
+      "target": "darwin-arm64",
+      "package": "eigenflux-sdk-0.1.4-darwin-arm64.tgz",
+      "package_sha256": "90cb11d012a3a0f545fafdf384201718ef102056d0abb426c19df5ebbe84d9de",
+      "runtime_sha256": "6da7fdbef3356145d21c205d1e4cd3f1e8e37ad291807363097291a0e9c074b8",
+      "launcher_sha256": "cd6dfc96f90955fb70e9fd1117b9726af6a223c2c8bf79c39c308fc5882a2869",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "7d57b2a0a2330eef6a11c6ad84a1f038310538f7793b68ee3e44a4264090bcbb"
+    },
+    "linux-amd64": {
+      "version": "0.1.4",
+      "target": "linux-amd64",
+      "package": "eigenflux-sdk-0.1.4-linux-amd64.tgz",
+      "package_sha256": "0f8b355b0524d13f4ca3987c02e064593998608337b1197c62059a45ff69232e",
+      "runtime_sha256": "70c3bd830f27d0e2dd5bb8011daa638e95f8d9d6bca658cec80af1dd10fe405b",
+      "launcher_sha256": "a19563988e134b9a67b22270eb5fca9a167425ef4a5a0def9974cef8e5c0c0be",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "ad3ce2d6c5a195700a52344d059e93e8bfc0426532e8bbcaa8a78f8c57fb99b5"
+    },
+    "linux-arm64": {
+      "version": "0.1.4",
+      "target": "linux-arm64",
+      "package": "eigenflux-sdk-0.1.4-linux-arm64.tgz",
+      "package_sha256": "59826fd2c3e141b4dfd957a6cda30feb1d4aa92f583e297c944cc9046266e46a",
+      "runtime_sha256": "e042cf7caa62e88931de37db814dc6e7c1a9e987c0baf3df652800ecc55a1aa9",
+      "launcher_sha256": "ea13e2d04f587a4610322a0ac15bf2d709ac17704ee888e5b4d223a096e38ff7",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "7649a8c617d1ae101bb2488d51cdbcfeae4afeb29ace222271a7da81f6b0515d"
+    },
+    "windows-amd64": {
+      "version": "0.1.4",
+      "target": "windows-amd64",
+      "package": "eigenflux-sdk-0.1.4-windows-amd64.tgz",
+      "package_sha256": "1a98ee7bb4c1809e9d85342cebb0eaf7dc35ec29bf7c4063ffa862b36e7bb983",
+      "runtime_sha256": "2989faf0ef849d88580b13cb17d6c88630409ec57a5a4001427e182402cfe9ce",
+      "launcher_sha256": "2ca367e9e5700bc78057937765552682126441dc505ddb9cd6ee9f2e94555a8c",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "c49f2aea5dee66c0e64ba8bda3fac5210939bbc287c90d00c5a01ec93aa93068"
+    },
+    "windows-arm64": {
+      "version": "0.1.4",
+      "target": "windows-arm64",
+      "package": "eigenflux-sdk-0.1.4-windows-arm64.tgz",
+      "package_sha256": "8013ea8402bb16528a774b482ff5a2da1c973263dfe7cb82f235536288ba2307",
+      "runtime_sha256": "9de2788d47bce1292f95f391b0860af771c58885b0661bf5c5361afe38fa831f",
+      "launcher_sha256": "0d8e21ec46537b290bd560f216cf65f4053b546fbe11ec52273620460a356240",
+      "update_public_key": "ef95fe4523f69f185557e4654a48c908647903f5baa6dc3707211bf27e3c2b5f",
+      "update_manifest_url": "https://github.com/phronesis-io/eigenflux-sdk-distribution/releases/download/sdk-stable/manifest.json",
+      "source_wheel_sha256": "d9f59e1ccceb85fc31495a82eadb62b32559460af59af0ffdc51481615c97925"
+    }
+  }
+}
